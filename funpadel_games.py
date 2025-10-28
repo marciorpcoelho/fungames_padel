@@ -3,6 +3,7 @@ from datetime import datetime as dt
 from functools import reduce
 from math import floor
 import random
+import re
 
 current_day = dt.today().strftime("%d/%m/%Y")
 st.title(f"🎾 Fun Games - {current_day} 🥎", width="content")
@@ -98,6 +99,12 @@ def split_players_list(player_string_raw):
     player_list_cleaned = [x.strip().title() for x in player_list if len(x) > 1]
     return player_list_cleaned
 
+def extract_field_numbers(text):
+    # Find all numbers in the text
+    numbers = re.findall(r'\d+', text)
+    # Convert strings to integers
+    return [int(n) for n in numbers]
+
 def message_parse(message_raw):
     message_raw_clean = message_raw.lower().replace('\n', '')
 
@@ -114,7 +121,7 @@ def message_parse(message_raw):
     men_string_raw = split2[1]
 
     split3 = split2[0].split("cam")
-    fields_list = [int(x) for x in split3[1].replace(' ', '').split(',')]
+    fields_list = extract_field_numbers(split3[1]) 
 
     women_list = split_players_list(women_string_raw)
     men_list = split_players_list(men_string_raw)
