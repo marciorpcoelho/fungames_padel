@@ -92,7 +92,7 @@ def split_players_list(player_string_raw):
     player_split = player_string_raw.split("🎾 ")
 
     # Handle last player
-    last_player = player_split[-1].split("🔒")[0]
+    last_player = re.split("🔒|🔓", player_split[-1])[0]
     player_list = player_split[0:-1] + [last_player]
 
     # Remove trailing white spaces and capitalize
