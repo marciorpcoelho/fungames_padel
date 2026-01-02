@@ -18,14 +18,21 @@ def main():
         raw_input = st.text_input(
             "Pf copia aqui a mensagem do grupo WhatsApp, depois de fechado:", 
             on_change=clean_session_state)
-        # initialize_input(raw_input)
+        
+        # field_count = st.number_input('Quantos campos?', min_value=1, max_value=7, 
+        #     on_change=clean_session_state)
+        # fields_list = list(range(1, field_count + 1))
+
         st.button("Carregar mensagem", 
-                  on_click=initialize_input(raw_input))
+            on_click=initialize_input(raw_input))
 
     if st.session_state.raw_input:
-        women_list, men_list, fields_list = message_parse(st.session_state.raw_input)
+        women_list, men_list = message_parse(st.session_state.raw_input)
+        print('women_list\n', women_list)
+        
         get_button_grid(len(women_list))
 
+        fields_list = list(range(1, len(women_list) // 2 + 1))
         initialize_fields_dict(len(fields_list))
         initialize_players(men_list, women_list)
         
@@ -86,6 +93,12 @@ def initialize_input(raw_input):
 
     return
 
+def initialize_fields(raw_input):
+    if "raw_input" not in st.session_state:
+        st.session_state.raw_input = raw_input           
+
+    return
+
 
 def split_players_list(player_string_raw):
     # Separate by padel racket symbol
@@ -96,7 +109,9 @@ def split_players_list(player_string_raw):
     player_list = player_split[0:-1] + [last_player]
 
     # Remove trailing white spaces and capitalize
-    player_list_cleaned = [x.strip().title() for x in player_list if len(x) > 1]
+    player_list_cleaned = [x.strip().title() for x in player_list if len(x.strip()) > 1]
+    print('player_list_cleaned\n', player_list_cleaned)
+
     return player_list_cleaned
 
 def extract_field_numbers(text):
@@ -120,13 +135,13 @@ def message_parse(message_raw):
     split2 = split1[0].split("senhores")
     men_string_raw = split2[1]
 
-    split3 = split2[0].split("cam")
-    fields_list = extract_field_numbers(split3[1]) 
+    # split3 = split2[0].split("cam")
+    # fields_list = extract_field_numbers(split3[1]) 
 
     women_list = split_players_list(women_string_raw)
     men_list = split_players_list(men_string_raw)
 
-    return women_list, men_list, fields_list
+    return women_list, men_list
 
 def on_button_click(button):
     st.session_state.last_clicked = button
@@ -212,8 +227,11 @@ def initialize_players(men_list, women_list):
 
     if "women_list" not in st.session_state:
         st.session_state.women_list = women_list
+
+    print('women_list\n', st.session_state.women_list)
     women_list_nested = reshape_list(st.session_state.women_list, st.session_state.grid_size_list)
-        
+    print('women_list_nested\n', women_list_nested)
+
     if "men_list_nested" not in st.session_state:
         st.session_state.men_list_nested = men_list_nested
 
